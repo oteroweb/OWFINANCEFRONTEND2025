@@ -5,6 +5,65 @@ def packageJson = new groovy.json.JsonSlurper().parse(file("../../package.json")
 def semver = packageJson.version.split('\\.')
 def computedVersionCode = semver[0].toInteger() * 10000 + semver[1].toInteger() * 100 + semver[2].toInteger()
 
+// Firma release: SOLO variables de entorno o keystore.properties (gitignored).
+// Nunca hardcodear rutas de keystore ni contraseñas en este archivo.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { stream -> keystoreProperties.load(stream) }
+}
+
+def firstNonBlank = { Object... values ->
+    for (value in values) {
+        if (value != null) {
+            def text = value.toString().trim()
+            if (text) {
+                return text
+            }
+        }
+    }
+    return null
+}
+
+def releaseStorePath = firstNonBlank(
+    System.getenv("OWF_KEYSTORE_PATH"),
+    keystoreProperties.getProperty("OWF_KEYSTORE_PATH"),
+    keystoreProperties.getProperty("storeFile")
+)
+def releaseStorePassword = firstNonBlank(
+    System.getenv("OWF_KEYSTORE_PASSWORD"),
+    keystoreProperties.getProperty("OWF_KEYSTORE_PASSWORD"),
+    keystoreProperties.getProperty("storePassword")
+)
+def releaseKeyAlias = firstNonBlank(
+    System.getenv("OWF_KEY_ALIAS"),
+    keystoreProperties.getProperty("OWF_KEY_ALIAS"),
+    keystoreProperties.getProperty("keyAlias")
+)
+def releaseKeyPassword = firstNonBlank(
+    System.getenv("OWF_KEY_PASSWORD"),
+    keystoreProperties.getProperty("OWF_KEY_PASSWORD"),
+    keystoreProperties.getProperty("keyPassword")
+)
+
+def resolveReleaseStoreFile = { String path ->
+    if (!path) {
+        return null
+    }
+    def candidate = new File(path)
+    return candidate.isAbsolute() ? candidate : rootProject.file(path)
+}
+
+def releaseStoreFile = resolveReleaseStoreFile(releaseStorePath)
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+def missingReleaseSigningMessage = """No se puede firmar el APK/AAB release: faltan credenciales.
+Exporta estas variables (o crea src-capacitor/android/keystore.properties, que está en .gitignore):
+  OWF_KEYSTORE_PATH      ruta absoluta o relativa al .jks/.keystore
+  OWF_KEYSTORE_PASSWORD  contraseña del keystore
+  OWF_KEY_ALIAS          alias de la clave
+  OWF_KEY_PASSWORD       contraseña de la clave
+assembleDebug / assembleProdDebug no requieren firma release."""
+
 android {
     namespace "com.owfinance.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -21,13 +80,24 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile releaseStoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     flavorDimensions "version"
     productFlavors {
         prod {
             dimension "version"
             // applicationId heredado del defaultConfig: com.owfinance.app
-            resValue "string", "app_name", "OWFinance Stage"
-            resValue "string", "title_activity_main", "OWFinance Stage"
+            // Nombre visible de producción (antes decía "OWFinance Stage").
+            resValue "string", "app_name", "OWFinance"
+            resValue "string", "title_activity_main", "OWFinance"
         }
         dev {
             dimension "version"
@@ -41,11 +111,35 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def wantsProdRelease = graph.allTasks.any { task ->
+        def name = task.name.toLowerCase()
+        name.contains("prodrelease") && (
+            name.startsWith("assemble") ||
+            name.startsWith("bundle") ||
+            name.startsWith("package") ||
+            name.contains("sign")
+        )
+    }
+    if (!wantsProdRelease) {
+        return
+    }
+    if (!hasReleaseSigning) {
+        throw new GradleException(missingReleaseSigningMessage)
+    }
+    if (!releaseStoreFile.exists()) {
+        throw new GradleException("No se encontró el keystore de release en '${releaseStoreFile}'. Revisa OWF_KEYSTORE_PATH o storeFile en keystore.properties.")
     }
 }
 
