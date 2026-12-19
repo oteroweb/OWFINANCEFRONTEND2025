@@ -1,4 +1,4 @@
 {
   "extends": "./.quasar/tsconfig.json",
-  "exclude": ["playwright.config.js", "playwright.config.ts", "e2e"]
+  "exclude": ["playwright.config.js", "playwright.config.ts", "e2e", "tests"]
 }
