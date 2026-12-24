@@ -5649,6 +5649,7 @@ function exportCSV(): void {
   grid-template-columns: 1fr 300px;
   gap: 20px;
   align-items: start;
+  min-width: 0;
   transition: grid-template-columns 200ms ease;
 
   &--panel-closed {
@@ -5671,6 +5672,8 @@ function exportCSV(): void {
   display: flex;
   flex-direction: column;
   gap: 0;
+  width: 100%;
+  min-width: 0;
 }
 
 .pro-tx-feed__loading,

@@ -3603,6 +3603,13 @@ watch(
 
 .jars-page__overview-card {
   height: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 0;
+}
+
+.jars-page__overview-card > * {
+  min-width: 0;
 }
 
 .jars-page__metric-card {
@@ -3651,11 +3658,15 @@ watch(
 
 /* ── Summary table ── */
 .summary-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 .summary-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 13px;
   white-space: nowrap;
@@ -3964,19 +3975,47 @@ watch(
   }
 
   .header-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-row-gap: 8px;
   }
   .header-bar-col {
     order: 2;
   }
   .header-actions {
+    display: flex;
+    flex-wrap: wrap;
     order: 3;
     justify-self: start;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1366px) and (min-width: 1024px) {
+  .header-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-row-gap: 8px;
+  }
+
+  .header-bar-col {
+    order: 2;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    order: 3;
+    justify-self: start;
+    max-width: 100%;
+    min-width: 0;
   }
 }
 
 @media (max-width: 599px) {
+  .jars-page__overview-card {
+    flex: 0 0 100%;
+  }
+
   .jars-page__metric-card {
     padding: 12px;
   }
@@ -3985,7 +4024,7 @@ watch(
 /* 70/30 grid layout for main (jars) and aside (categories) */
 .content-flex {
   display: grid;
-  grid-template-columns: 70% 30%;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
   gap: 24px;
   align-items: flex-start;
 }
