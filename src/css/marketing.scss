@@ -1156,10 +1156,10 @@
 }
 @media (max-width: 900px) {
   .auth-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .auth-brand {
-    display: none;
+  .auth-form-panel {
+    min-width: 0;
   }
 }
 .auth-brand {
@@ -1170,6 +1170,11 @@
   flex-direction: column;
   position: relative;
   overflow: hidden;
+}
+@media (max-width: 900px) {
+  .auth-brand {
+    display: none;
+  }
 }
 .auth-brand::before {
   content: '';
@@ -1311,6 +1316,17 @@
   }
   .auth-logo-mobile svg {
     height: 32px;
+  }
+}
+@media (max-width: 600px) {
+  .auth-split .auth-form-wrap {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .auth-split .auth-form-title {
+    font-size: 32px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
 }
 .seg {
