@@ -2092,9 +2092,8 @@ function processPhoto(file: File) {
   const reader = new FileReader();
   reader.onload = (e) => {
     const base64 = (e.target?.result as string)?.split(',')[1] ?? '';
-    void extractFromImage('ocr', file.name, base64).then(async r => {
+    void extractFromImage('ocr', '', base64).then(r => {
       ocrResult.value = r;
-      if (r?.direct_create) { await createDirectlyFromAiResult(r); return; }
       speakIfMissingAccount(r);
     });
   };
