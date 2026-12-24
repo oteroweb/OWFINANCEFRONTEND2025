@@ -10,7 +10,7 @@ export default boot(({ app, router }) => {
     dsn,
     integrations: [
       Sentry.browserTracingIntegration({ router }),
-      Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false }),
+      Sentry.replayIntegration({ maskAllText: true, blockAllMedia: true }),
     ],
     tracesSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
     replaysSessionSampleRate: 0.05,
