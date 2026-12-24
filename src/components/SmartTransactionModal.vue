@@ -2092,7 +2092,7 @@ function processPhoto(file: File) {
   const reader = new FileReader();
   reader.onload = (e) => {
     const base64 = (e.target?.result as string)?.split(',')[1] ?? '';
-    void extractFromImage('ocr', '', base64).then(r => {
+    void extractFromImage('ocr', file.name, base64).then(r => {
       ocrResult.value = r;
       speakIfMissingAccount(r);
     });

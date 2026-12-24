@@ -16,7 +16,7 @@ const textBlock = source.slice(
 )
 
 const checks = [
-  ['OCR sends an empty instruction', /extractFromImage\('ocr', '', base64\)/.test(photoBlock)],
+  ['OCR sends file.name as the instruction', /extractFromImage\('ocr', file\.name, base64\)/.test(photoBlock)],
   ['OCR does not direct-create', !photoBlock.includes('createDirectlyFromAiResult')],
   ['voice direct-create remains enabled', voiceBlock.includes('createDirectlyFromAiResult(result)')],
   ['text direct-create remains enabled', textBlock.includes('createDirectlyFromAiResult(result)')],
