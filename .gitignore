@@ -42,3 +42,9 @@ Paseo-*.dmg
 # rediseno sync: staging de pulls del proyecto Claude Design (nunca se commitea)
 rediseno/.sync-staging/
 redisenocongrupo.zip
+
+# Firma Android release — nunca commitear keystores ni credenciales
+*.jks
+*.keystore
+keystore.properties
+**/keystore.properties

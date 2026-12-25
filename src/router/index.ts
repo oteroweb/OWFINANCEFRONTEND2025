@@ -2,6 +2,7 @@ import { route } from 'quasar/wrappers'
 import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
 import { Capacitor } from '@capacitor/core'
 import routes from './routes'
+import { publicPathRedirect } from './publicAliases'
 import { useAuthStore } from 'stores/auth'
 
 export default route(function () {
@@ -19,6 +20,16 @@ export default route(function () {
   })
 
   router.beforeEach((to, from, next) => {
+    const canonicalPublicPath = publicPathRedirect(to.path)
+    if (canonicalPublicPath) {
+      return next({
+        path: canonicalPublicPath,
+        query: to.query,
+        hash: to.hash,
+        replace: true,
+      })
+    }
+
     const auth = useAuthStore()
     // Ensure store is hydrated from localStorage in case boot hasn't yet
     if (!auth.token) {
