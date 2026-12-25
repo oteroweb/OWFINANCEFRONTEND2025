@@ -13,34 +13,38 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { stream -> keystoreProperties.load(stream) }
 }
 
-def firstNonBlank = { Object... values ->
+def firstPresent = { boolean trimValue, Object... values ->
     for (value in values) {
         if (value != null) {
-            def text = value.toString().trim()
-            if (text) {
-                return text
+            def text = value.toString()
+            if (text.trim()) {
+                return trimValue ? text.trim() : text
             }
         }
     }
     return null
 }
 
-def releaseStorePath = firstNonBlank(
+def releaseStorePath = firstPresent(
+    true,
     System.getenv("OWF_KEYSTORE_PATH"),
     keystoreProperties.getProperty("OWF_KEYSTORE_PATH"),
     keystoreProperties.getProperty("storeFile")
 )
-def releaseStorePassword = firstNonBlank(
+def releaseStorePassword = firstPresent(
+    false,
     System.getenv("OWF_KEYSTORE_PASSWORD"),
     keystoreProperties.getProperty("OWF_KEYSTORE_PASSWORD"),
     keystoreProperties.getProperty("storePassword")
 )
-def releaseKeyAlias = firstNonBlank(
+def releaseKeyAlias = firstPresent(
+    true,
     System.getenv("OWF_KEY_ALIAS"),
     keystoreProperties.getProperty("OWF_KEY_ALIAS"),
     keystoreProperties.getProperty("keyAlias")
 )
-def releaseKeyPassword = firstNonBlank(
+def releaseKeyPassword = firstPresent(
+    false,
     System.getenv("OWF_KEY_PASSWORD"),
     keystoreProperties.getProperty("OWF_KEY_PASSWORD"),
     keystoreProperties.getProperty("keyPassword")
