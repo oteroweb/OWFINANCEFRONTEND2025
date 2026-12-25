@@ -2,6 +2,61 @@
 
 Registro versionado de entregas: archivos modificados, qué se hizo, qué se probó y qué QA interno queda pendiente. Las horas están en hora de Venezuela (VET, UTC-4).
 
+## 2026-12-24 21:11 VET — PR 6 `cursor/public-routes-apk-release-6341` (rutas públicas en inglés y firma release Android)
+
+- **Rama:** `cursor/public-routes-apk-release-6341`
+- **Commit base:** `8dffcc5` (`origin/main`)
+- **Commit del PR antes de esta bitácora:** `6cb0a99`
+- **PR:** https://github.com/oteroweb/OWFINANCEFRONTEND2025/pull/6
+- **Destino:** la bitácora se añade en la rama del PR para que el merge a `main` la incluya. Esta entrada no despliega por sí sola.
+
+### Archivos modificados (`git diff --name-status 8dffcc5 6cb0a99`)
+
+| Estado | Archivo |
+|---|---|
+| M | `.gitignore` |
+| M | `capacitor.config.js` |
+| A | `e2e/public-aliases.spec.ts` |
+| M | `package.json` |
+| A | `scripts/run-router-tests.mjs` |
+| M | `src-capacitor/android/.gitignore` |
+| M | `src-capacitor/android/app/.gitignore` |
+| M | `src-capacitor/android/app/build.gradle` |
+| A | `src-capacitor/android/keystore.properties.example` |
+| M | `src/router/index.ts` |
+| M | `src/router/public.routes.ts` |
+| A | `src/router/publicAliases.ts` |
+| M | `src/router/routes.ts` |
+| A | `tests/router/publicAliases.test.ts` |
+| A | `tests/router/publicRoutes.router.test.ts` |
+| M | `tsconfig.json` |
+
+Total: **16 archivos**. Esta bitácora agrega después `CHANGELOG.md`.
+
+### Qué se hizo
+
+- **Rutas públicas en inglés:** `/pricing`, `/privacy` y `/terms` redirigen a `/planes`, `/privacidad` y `/terminos`. `/app` y `/app/` entran a la SPA, y los mismos alias bajo `/app/...` también se resuelven, para que no caigan en la pantalla 404 de Vue Router. Se conservan las rutas canónicas en español.
+- **Firma release de Android:** `signingConfigs.release` lee el keystore solo desde variables de entorno o `keystore.properties` (ignorado por git). Las contraseñas de firma conservan espacios. El flavor `prod` muestra el nombre **OWFinance**. `applicationId` se mantiene en `com.owfinance.app`. No se versionó ningún keystore ni contraseña.
+- **Pruebas de router:** `npm test` ejecuta las pruebas de aliases públicos.
+
+### Qué se probó
+
+| Prueba | Dónde | Resultado |
+|---|---|---|
+| Lint | GitHub Actions, CI Frontend, job Lint + Typecheck, run 51696542529, sobre `6cb0a99` | success |
+| Typecheck (`npx vue-tsc --noEmit`) | El mismo job | success |
+| Contrato de diseño | GitHub Actions, design-contract, run 51696542467, sobre `6cb0a99` | success |
+| Aliases del router | Local en la Mac, `npm test`, sobre `6cb0a99` | 11 pruebas pasadas, 0 fallidas |
+| Sentry Replay | Local en la Mac, `npm run test:sentry-replay`, sobre `6cb0a99` | 1 prueba pasada, 0 fallidas |
+
+El e2e de Playwright `e2e/public-aliases.spec.ts` no se ejecutó en esta bitácora. La comprobación en vivo de `/pricing`, `/privacy`, `/terms` y `/app` queda para después del deploy.
+
+### QA interno pendiente
+
+- Fusionar el PR 6 solo después de que el CI de esta bitácora pase.
+- Verificar el deploy de producción y las rutas públicas en vivo.
+- El APK release firmado depende del PR 11 del repo central y de las credenciales de firma, que no forman parte de este commit.
+
 ## 2026-12-24 15:58 VET — Rama `codex/owf-integracion-dec24` (entrega para QA interno)
 
 - **Rama:** `codex/owf-integracion-dec24`
