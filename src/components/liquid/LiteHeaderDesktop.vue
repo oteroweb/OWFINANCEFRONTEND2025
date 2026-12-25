@@ -114,6 +114,8 @@ function toggleDark() {
     display: flex;
     align-items: center;
     gap: 13px;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   &__avatar {
@@ -142,6 +144,7 @@ function toggleDark() {
     flex-direction: column;
     gap: 1px;
     line-height: 1.25;
+    min-width: 0;
   }
 
   &__greeting-sub {
@@ -150,6 +153,8 @@ function toggleDark() {
     font-weight: 500;
     color: var(--fg-2);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__greeting-name {
@@ -158,6 +163,8 @@ function toggleDark() {
     font-size: 17px;
     color: var(--fg-1);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     letter-spacing: -0.01em;
   }
 
@@ -165,6 +172,7 @@ function toggleDark() {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex: 0 0 auto;
   }
 
   &__currency-chip {
@@ -207,6 +215,25 @@ function toggleDark() {
     &:hover {
       background: var(--surface-2);
       color: var(--fg-1);
+    }
+  }
+
+  @media (max-width: 599px) {
+    &__inner {
+      gap: 8px;
+      padding: 12px 8px 10px;
+    }
+
+    &__left {
+      gap: 8px;
+    }
+
+    &__right {
+      gap: 4px;
+    }
+
+    &__currency-chip {
+      padding-inline: 6px;
     }
   }
 

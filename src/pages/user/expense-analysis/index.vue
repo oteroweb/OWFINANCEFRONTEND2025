@@ -1670,7 +1670,13 @@ onMounted(() => {
 }
 
 .expense-analysis-page--pro .metric-grid {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 599px) {
+  .expense-analysis-page--pro .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ── Jar strip ── */
@@ -1989,13 +1995,15 @@ onMounted(() => {
 
 @media (max-width: 1024px) {
   .pro-nav-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
   }
 }
 
 .pro-nav-grid__rail {
   position: sticky;
   top: 16px;
+  min-width: 0;
 }
 
 .pro-nav-grid__center,
